@@ -1,0 +1,15 @@
+fastapi
+pydantic
+dotenv 
+requests
+psycopg2-binary
+numpy 
+python-multipart
+langchain
+langchain-cohere
+bs4
+langchain-openai
+langchain-google-genai
+praw
+pillow
+gTTS
