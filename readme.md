@@ -1,56 +1,68 @@
-# LinkedIn Automation Agent — Influence OS
+# Influence OS — LinkedIn Automation Agent
 
-> **Author:** [Abhimanyu Dhanwadia](https://github.com/AbhimanyuDhanwadia)
-> **Repository:** https://github.com/AbhimanyuDhanwadia/LinkedinAutomation
-
-A **FastAPI** backend that combines AI content generation, multi-platform social media publishing (LinkedIn, Instagram, Reddit), AI image generation, AI video generation, and cloud storage into one unified API.
-
----
-
-## 🔄 Profile Inputs
-
-No `Profile.csv` upload is required to get started. The API will:
-
-- Use the latest profile row in the `user_details` table if you upload one via `POST /upload-csv` *(optional)*
-- Fall back to sensible default placeholder values if no profile is stored
+**Author:** [Abhimanyu Dhanwadia](https://github.com/AbhimanyuDhanwadia)  
+**Repository:** https://github.com/AbhimanyuDhanwadia/LinkedinAutomation  
+**License:** Proprietary — All Rights Reserved
 
 ---
 
-## 🛠 Tech Stack
+## Overview
 
-| Layer | Technology |
-|---|---|
-| Language | Python 3.11 |
-| Framework | FastAPI + Uvicorn |
-| Database | PostgreSQL via Neon (serverless) |
-| DB Driver | Psycopg2 |
-| LLM | OpenRouter (any model) |
-| Image Generation | Pollinations AI |
-| Image / Video Hosting | Cloudinary |
-| Video Generation | ffmpeg + gTTS |
-| Social APIs | LinkedIn, Instagram Graph API, Reddit |
-| Deployment | Vercel / Railway / Render / fly.io |
+Influence OS is a production-grade REST API backend that orchestrates AI-driven content generation and multi-platform social media publishing. Built on FastAPI and PostgreSQL, the system integrates large language models, AI image generation, AI video synthesis, and cloud media hosting into a single unified service.
+
+**Supported platforms:** LinkedIn, Instagram (Graph API), Reddit  
+**Deployment targets:** Vercel, Railway, Render, fly.io, Docker
 
 ---
 
-## 📦 Installation & Setup
+## Technology Stack
 
-### 1. Clone the Repository
+| Layer | Technology | Version |
+|---|---|---|
+| Language | Python | 3.11 |
+| Framework | FastAPI + Uvicorn | Latest |
+| Database | PostgreSQL (Neon serverless) | 13+ |
+| DB Driver | Psycopg2 | Latest |
+| LLM Gateway | OpenRouter | v1 |
+| Image Generation | Pollinations AI | — |
+| Media Hosting | Cloudinary | v2 |
+| Video Synthesis | ffmpeg + gTTS | Any |
+| Reddit Client | PRAW | Latest |
+
+---
+
+## Installation
+
+### Prerequisites
+
+| Requirement | Version | Verification Command |
+|---|---|---|
+| Python | 3.11 | `python --version` |
+| pip | Latest | `pip --version` |
+| ffmpeg | Any | `ffmpeg -version` |
+| PostgreSQL | 13+ or Neon cloud | `psql --version` |
+
+**ffmpeg installation:**
+
+```bash
+# macOS
+brew install ffmpeg
+
+# Ubuntu / Debian
+sudo apt install ffmpeg
+
+# Windows
+# https://ffmpeg.org/download.html
+```
+
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/AbhimanyuDhanwadia/LinkedinAutomation.git
 cd LinkedinAutomation
 ```
 
-### 2. Python Version
-
-This project requires **Python 3.11**.
-
-```bash
-python --version
-```
-
-### 3. Create a Virtual Environment
+### Step 2 — Create a Virtual Environment
 
 ```bash
 python3.11 -m venv venv
@@ -58,89 +70,97 @@ source venv/bin/activate        # macOS / Linux
 # venv\Scripts\activate         # Windows
 ```
 
-### 4. Install Dependencies
+### Step 3 — Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> If `psycopg2-binary` fails on macOS, try:
+> If `psycopg2-binary` fails on macOS, use:
 > `pip install psycopg2-binary --no-binary :all:`
 
-### 5. Configure Environment Variables
-
-Copy `.env.example` to `.env` and fill in your values:
+### Step 4 — Configure Environment Variables
 
 ```bash
 cp .env.example .env
 ```
 
-See the **Environment Variable Reference** section below for full details.
+Edit `.env` and supply values for the required variables. Refer to the **Environment Variable Reference** section for full details.
 
-### 6. Database Setup
+### Step 5 — Database Setup
 
-This project uses **Neon** (serverless Postgres). Tables are **auto-created** on first request — no migration step needed.
+The application uses **Neon** (serverless PostgreSQL). All tables are created automatically on first request — no manual migration is required.
 
-If you prefer a local Postgres instance instead:
+To use a local PostgreSQL instance instead:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE influence;"
 ```
 
-Then set your `NEON_CONNECTION_STRING` to:
+Set `NEON_CONNECTION_STRING` to:
 
 ```
-postgresql://postgres:mypassword@localhost:5432/influence
+postgresql://postgres:<password>@localhost:5432/influence
 ```
 
-### 7. Run the Server
+### Step 6 — Start the Server
 
 ```bash
 uvicorn api.index:app --reload --port 8000
 ```
 
-Server runs at: **http://127.0.0.1:8000**
-
-Interactive API docs (Swagger UI): **http://127.0.0.1:8000/docs**
+| Resource | URL |
+|---|---|
+| Base API | http://127.0.0.1:8000 |
+| Interactive Docs (Swagger UI) | http://127.0.0.1:8000/docs |
 
 ---
 
-## 📍 API Endpoints
+## API Reference
 
-### Health & Status
+All endpoints accept and return JSON unless otherwise specified. CORS is enabled for all origins.
+
+### Health
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/` | Health check |
-| `GET` | `/health` | Database connectivity check |
-| `GET` | `/user` | Fetch latest stored user details |
+| GET | `/` | Service health check |
+| GET | `/health` | Database connectivity check |
+| GET | `/user` | Retrieve latest stored user profile |
 
 ---
 
 ### Content Generation
 
-#### `POST /makepost`
-Generate AI content for a LinkedIn carousel post using the stored user profile.
+#### POST `/makepost`
+
+Generates AI content for a LinkedIn carousel post using the stored user profile.
+
+**Request body:**
 
 ```json
 {
   "contentRequirements": "Share a list of AI productivity tools",
-  "targetAudience": "Entrepreneurs and tech enthusiasts",
+  "targetAudience": "Entrepreneurs and technology professionals",
   "postTone": "Professional and engaging",
   "context": ""
 }
 ```
 
-#### `POST /makepost/automated`
-Generate a post without a stored user profile — useful for sheet-based automation flows.
+#### POST `/makepost/automated`
+
+Generates a post without a stored user profile. Designed for sheet-based or batch automation flows.
+
+**Request body:**
 
 ```json
 {
   "projectName": "My Startup",
-  "projectDescription": "We build AI tools for marketers",
+  "projectDescription": "AI tools for marketing professionals",
   "targetAudience": "Marketing professionals",
   "contentTone": "Professional",
-  "imageType": "normal"
+  "imageType": "normal",
+  "instagramPostType": "posts"
 }
 ```
 
@@ -148,19 +168,21 @@ Generate a post without a stored user profile — useful for sheet-based automat
 
 ### LinkedIn
 
-#### `POST /connectLinkedin`
-Exchange a LinkedIn OAuth authorization code for an access token.
+#### POST `/connectLinkedin`
+
+Exchanges a LinkedIn OAuth authorization code for an access token.
 
 ```json
-{ "code": "<linkedin-oauth-code>" }
+{ "code": "<linkedin-oauth-authorization-code>" }
 ```
 
-#### `POST /postcontent`
-Publish prepared content to LinkedIn on behalf of the authenticated user.
+#### POST `/postcontent`
+
+Publishes prepared content to LinkedIn on behalf of the authenticated user.
 
 ```json
 {
-  "content_data": "Generated post text",
+  "content_data": "Post body text",
   "image_urls": ["https://example.com/image1.jpg"],
   "post_type": "carousel",
   "access_token": "<linkedin-oauth-token>"
@@ -169,23 +191,24 @@ Publish prepared content to LinkedIn on behalf of the authenticated user.
 
 ---
 
-### Instagram (Graph API)
+### Instagram
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/oauth/instagram/url` | Get Instagram OAuth login URL |
-| `POST` | `/oauth/instagram/token` | Exchange code for access token |
-| `GET` | `/instagram/pages?user_token=...` | List Facebook pages for the user |
-| `POST` | `/instagram/publish` | Publish image, carousel, or story |
-| `POST` | `/instagram/publish-video` | Publish a Reel (video) to Instagram |
+| GET | `/oauth/instagram/url` | Returns the Instagram OAuth login URL |
+| POST | `/oauth/instagram/token` | Exchanges authorization code for an access token |
+| GET | `/instagram/pages` | Lists Facebook pages for the authenticated user |
+| POST | `/instagram/publish` | Publishes image, carousel, or story post |
+| POST | `/instagram/publish-video` | Publishes a Reel (video) to Instagram |
 
-**Publish body example (carousel):**
+**Carousel publish example:**
+
 ```json
 {
-  "page_token": "<page_access_token>",
-  "ig_user_id": "<instagram_user_id>",
+  "page_token": "<page-access-token>",
+  "ig_user_id": "<instagram-business-user-id>",
   "image_urls": ["https://...", "https://..."],
-  "caption": "Check this out! 🚀"
+  "caption": "Post caption text"
 }
 ```
 
@@ -195,11 +218,12 @@ Publish prepared content to LinkedIn on behalf of the authenticated user.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/video/start` | Start async video generation job |
-| `GET` | `/video/status?job_id=...` | Poll job status & progress |
-| `POST` | `/video/generate` | Synchronous video generation (blocking) |
+| POST | `/video/start` | Starts an asynchronous video generation job |
+| GET | `/video/status` | Polls job status and progress percentage |
+| POST | `/video/generate` | Synchronous video generation (blocking) |
 
-**Start body:**
+**Async job — start request:**
+
 ```json
 {
   "prompt": "A day in the life of a software engineer",
@@ -207,7 +231,17 @@ Publish prepared content to LinkedIn on behalf of the authenticated user.
 }
 ```
 
-> ⚠️ Use async `/video/start` + `/video/status` for production. The synchronous endpoint will time out on Vercel's free plan.
+**Async job — status response:**
+
+```json
+{
+  "status": "ready",
+  "progress": 100,
+  "video_url": "https://res.cloudinary.com/..."
+}
+```
+
+> Note: Use `/video/start` with `/video/status` polling in production. The synchronous `/video/generate` endpoint will time out on Vercel's free plan (10-second limit).
 
 ---
 
@@ -215,15 +249,16 @@ Publish prepared content to LinkedIn on behalf of the authenticated user.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/oauth/reddit/url` | Get Reddit OAuth login URL |
-| `POST` | `/oauth/reddit/token` | Exchange code for access/refresh tokens |
-| `POST` | `/reddit/post` | Submit a self or link post to a subreddit |
+| GET | `/oauth/reddit/url` | Returns the Reddit OAuth login URL |
+| POST | `/oauth/reddit/token` | Exchanges code for access and refresh tokens |
+| POST | `/reddit/post` | Submits a self or link post to a subreddit |
 
-**Post body example:**
+**Post submission example:**
+
 ```json
 {
   "subreddit": "programming",
-  "title": "My new open-source tool",
+  "title": "Post title",
   "kind": "link",
   "url": "https://github.com/AbhimanyuDhanwadia/LinkedinAutomation"
 }
@@ -233,75 +268,82 @@ Publish prepared content to LinkedIn on behalf of the authenticated user.
 
 ### User Management
 
-#### `POST /signup`
-Create a new user account.
+#### POST `/signup`
+
+Creates a new user account.
 
 ```json
 {
   "full_name": "Alice Johnson",
   "email": "alice@example.com",
-  "password": "mypassword"
+  "password": "password123"
 }
 ```
 
-#### `POST /login`
-Authenticate and return user ID.
+#### POST `/login`
+
+Authenticates a user and returns their ID.
 
 ```json
 {
   "email": "alice@example.com",
-  "password": "mypassword"
+  "password": "password123"
 }
 ```
 
-#### `POST /upload-csv`
-Upload a LinkedIn profile export CSV to populate the `user_details` table.
+#### POST `/upload-csv`
 
-- **Form field:** `file` (CSV file)
-- **Form field:** `user_id` (integer — must exist in `users` table)
+Uploads a LinkedIn profile export CSV to populate the `user_details` table.
+
+| Form Field | Type | Description |
+|---|---|---|
+| `file` | CSV file | LinkedIn profile export |
+| `user_id` | Integer | Must exist in the `users` table |
 
 **Expected CSV columns:** `First Name`, `Last Name`, `Summary`, `Industry`, `Websites`
 
 ---
 
-## 🔑 Environment Variable Reference
+## Environment Variable Reference
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `OPENROUTER_API_KEY` | ✅ | — | OpenRouter API key for LLM |
-| `OPENROUTER_MODEL` | ❌ | `xiaomi/mimo-v2-flash:free` | Model to use |
-| `OPENROUTER_BASE_URL` | ❌ | `https://openrouter.ai/api/v1` | OpenRouter base URL |
-| `POLLINATIONS_TOKEN` | ✅ images | — | Pollinations AI token |
-| `POLLINATIONS_MODEL` | ✅ images | `flux` | Image model |
-| `CLOUDINARY_CLOUD_NAME` | ✅ images | — | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | ✅ images | — | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | ✅ images | — | Cloudinary API secret |
-| `CLOUDINARY_FOLDER` | ❌ | `linkedin-agent` | Upload subfolder |
-| `NEON_CONNECTION_STRING` | ✅ | — | PostgreSQL connection string |
-| `CLIENT_ID` | ✅ LinkedIn | — | LinkedIn app client ID |
-| `CLIENT_SECRET` | ✅ LinkedIn | — | LinkedIn app client secret |
-| `REDIRECT_URI` | ✅ LinkedIn | `http://localhost:3000/callback` | LinkedIn OAuth redirect |
-| `IG_APP_ID` | ❌ optional | — | Facebook / Instagram app ID |
-| `IG_APP_SECRET` | ❌ optional | — | Facebook / Instagram app secret |
-| `IG_REDIRECT_URI` | ❌ optional | — | Instagram OAuth redirect URI |
-| `REDDIT_CLIENT_ID` | ❌ optional | — | Reddit app client ID |
-| `REDDIT_CLIENT_SECRET` | ❌ optional | — | Reddit app client secret |
-| `REDDIT_REDIRECT_URI` | ❌ optional | — | Reddit OAuth redirect URI |
-| `USERNAME` | ❌ optional | — | Reddit username (script apps) |
-| `PASSWORD` | ❌ optional | — | Reddit password (script apps) |
-| `USER_AGENT` | ❌ optional | `InfluenceOS/1.0` | Reddit user-agent string |
-| `IMAGE_GEN_MAX_RETRIES` | ❌ | `5` | Image generation retry count |
-| `IMAGE_GEN_RETRY_DELAY_SEC` | ❌ | `2` | Delay between retries (seconds) |
-| `VIDEO_SHOT_COUNT` | ❌ | `8` | Default shots per video |
-| `VIDEO_WIDTH` | ❌ | `1080` | Video width in pixels |
-| `VIDEO_HEIGHT` | ❌ | `1920` | Video height in pixels |
-| `TTS_LANG` | ❌ | `en` | Text-to-speech language |
+| `OPENROUTER_API_KEY` | Yes | — | API key for OpenRouter LLM gateway |
+| `OPENROUTER_MODEL` | No | `xiaomi/mimo-v2-flash:free` | Model identifier |
+| `OPENROUTER_BASE_URL` | No | `https://openrouter.ai/api/v1` | OpenRouter base URL |
+| `POLLINATIONS_TOKEN` | Yes (images) | — | Pollinations AI access token |
+| `POLLINATIONS_MODEL` | Yes (images) | `flux` | Image generation model |
+| `CLOUDINARY_CLOUD_NAME` | Yes (images) | — | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Yes (images) | — | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Yes (images) | — | Cloudinary API secret |
+| `CLOUDINARY_FOLDER` | No | `linkedin-agent` | Cloudinary upload subfolder |
+| `NEON_CONNECTION_STRING` | Yes | — | PostgreSQL connection string |
+| `CLIENT_ID` | Yes (LinkedIn) | — | LinkedIn application client ID |
+| `CLIENT_SECRET` | Yes (LinkedIn) | — | LinkedIn application client secret |
+| `REDIRECT_URI` | Yes (LinkedIn) | `http://localhost:3000/callback` | LinkedIn OAuth redirect URI |
+| `IG_APP_ID` | No | — | Facebook / Instagram application ID |
+| `IG_APP_SECRET` | No | — | Facebook / Instagram application secret |
+| `IG_REDIRECT_URI` | No | — | Instagram OAuth redirect URI |
+| `REDDIT_CLIENT_ID` | No | — | Reddit application client ID |
+| `REDDIT_CLIENT_SECRET` | No | — | Reddit application client secret |
+| `REDDIT_REDIRECT_URI` | No | — | Reddit OAuth redirect URI |
+| `USERNAME` | No | — | Reddit username (script-type apps) |
+| `PASSWORD` | No | — | Reddit password (script-type apps) |
+| `USER_AGENT` | No | `InfluenceOS/1.0` | Reddit API user-agent string |
+| `IMAGE_GEN_MAX_RETRIES` | No | `5` | Maximum image generation retry attempts |
+| `IMAGE_GEN_RETRY_DELAY_SEC` | No | `2` | Delay between retries in seconds |
+| `VIDEO_SHOT_COUNT` | No | `8` | Default number of shots per generated video |
+| `VIDEO_WIDTH` | No | `1080` | Video width in pixels |
+| `VIDEO_HEIGHT` | No | `1920` | Video height in pixels |
+| `TTS_LANG` | No | `en` | Text-to-speech language code |
 
 ---
 
-## 🌐 Deploy to Vercel
+## Deployment
 
-The project ships with a `vercel.json` that routes all traffic through `api/index.py`.
+### Vercel
+
+The repository includes a `vercel.json` configuration that routes all traffic through `api/index.py`.
 
 ```bash
 npm i -g vercel
@@ -314,11 +356,9 @@ Set environment variables via the Vercel dashboard or CLI:
 vercel env add OPENROUTER_API_KEY
 ```
 
-> ⚠️ Vercel has a **10-second function timeout** on the free plan. Video generation will time out. Use Railway, Render, or fly.io for video endpoints.
+> **Important:** Vercel imposes a 10-second function timeout on the free plan. Video generation endpoints will exceed this limit. For video functionality, deploy to Railway, Render, or fly.io.
 
----
-
-## 🐳 Docker
+### Docker
 
 ```bash
 docker build -t influence-os .
@@ -327,15 +367,20 @@ docker run -p 8000:8000 --env-file .env influence-os
 
 ---
 
-## 📌 Notes
+## Troubleshooting
 
-- All endpoints accept and return **JSON** unless otherwise noted.
-- CORS is enabled for all origins (`*`) — configure for production as needed.
-- Database tables are created automatically on first request.
-- `ffmpeg` is required for video generation (`brew install ffmpeg` on macOS).
+| Error | Resolution |
+|---|---|
+| `POLLINATIONS_TOKEN missing` | Set `POLLINATIONS_TOKEN` in `.env` |
+| `Cloudinary credentials missing` | Set all three `CLOUDINARY_*` variables |
+| `database connection failed` | Verify `NEON_CONNECTION_STRING` or confirm local PostgreSQL is running |
+| `ffmpeg: command not found` | Install ffmpeg per the Prerequisites section |
+| `No JSON found in response` | LLM returned malformed output — retry or change model via `OPENROUTER_MODEL` |
+| LinkedIn `403` on post | Access token has expired or is missing the `w_member_social` scope |
 
 ---
 
-## 📜 License
+## License
 
-This project is proprietary. All rights reserved. © Abhimanyu Dhanwadia
+This project is proprietary software. All rights reserved.  
+Copyright (c) 2024 Abhimanyu Dhanwadia
