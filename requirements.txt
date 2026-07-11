@@ -14,3 +14,6 @@ praw
 pillow
 gTTS
 uvicorn
+pytest
+httpx
+pytest-asyncio
