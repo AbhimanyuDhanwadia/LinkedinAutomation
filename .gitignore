@@ -1,7 +1,47 @@
-__pycache__
-creds
-make
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables (NEVER commit real secrets)
+.env
+
+# Local dev files
+creds/
+make/
 new.py
 Profile.csv
-venv
-.env
+test.py
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary / generated output
+*.mp4
+*.mp3
+*.wav
+output/
+temp/
+tmp/
